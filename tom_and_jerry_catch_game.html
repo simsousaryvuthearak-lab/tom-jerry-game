@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Tom Catch Jerry Game</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      background: #222;
+      color: white;
+      text-align: center;
+    }
+    #gameCanvas {
+      background: #333;
+      display: block;
+      margin: 0 auto;
+    }
+    #info {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div id="info">Use arrow keys to move Tom 🐱</div>
+  <canvas id="gameCanvas" width="800" height="500"></canvas>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let tom = { x: 100, y: 100, size: 40, speed: 5 };
+    let jerry = { x: 600, y: 300, size: 30 };
+
+    let keys = {};
+
+    document.addEventListener('keydown', (e) => keys[e.key] = true);
+    document.addEventListener('keyup', (e) => keys[e.key] = false);
+
+    function moveTom() {
+      if (keys['ArrowUp']) tom.y -= tom.speed;
+      if (keys['ArrowDown']) tom.y += tom.speed;
+      if (keys['ArrowLeft']) tom.x -= tom.speed;
+      if (keys['ArrowRight']) tom.x += tom.speed;
+    }
+
+    function moveJerry() {
+      // Jerry moves randomly
+      jerry.x += (Math.random() - 0.5) * 6;
+      jerry.y += (Math.random() - 0.5) * 6;
+
+      // Keep inside canvas
+      jerry.x = Math.max(0, Math.min(canvas.width - jerry.size, jerry.x));
+      jerry.y = Math.max(0, Math.min(canvas.height - jerry.size, jerry.y));
+    }
+
+    function checkCollision() {
+      const dx = tom.x - jerry.x;
+      const dy = tom.y - jerry.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      if (distance < tom.size) {
+        alert('Tom caught Jerry! 🐱 Wins!');
+        resetGame();
+      }
+    }
+
+    function resetGame() {
+      tom.x = 100;
+      tom.y = 100;
+      jerry.x = 600;
+      jerry.y = 300;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Tom
+      ctx.fillStyle = 'blue';
+      ctx.fillRect(tom.x, tom.y, tom.size, tom.size);
+      ctx.fillStyle = 'white';
+      ctx.fillText('Tom', tom.x, tom.y - 5);
+
+      // Jerry
+      ctx.fillStyle = 'orange';
+      ctx.fillRect(jerry.x, jerry.y, jerry.size, jerry.size);
+      ctx.fillStyle = 'white';
+      ctx.fillText('Jerry', jerry.x, jerry.y - 5);
+    }
+
+    function gameLoop() {
+      moveTom();
+      moveJerry();
+      checkCollision();
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    gameLoop();
+  </script>
+</body>
+</html>
